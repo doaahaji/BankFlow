@@ -1,0 +1,25 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: bank-marketing
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+  labels:
+    networking.kserve.io/visibility: cluster-local
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 1
+    containers:
+      - name: kserve-container
+        image: bank-marketing:phase2
+        imagePullPolicy: Never
+        ports:
+          - containerPort: 8000
+        env:
+          - name: MODEL_VERSION
+            value: "v1"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
