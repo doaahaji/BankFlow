@@ -1,0 +1,6 @@
+- op: replace
+  path: /spec/predictor/containers/0/image
+  value: bank-marketing:phase2
+- op: replace
+  path: /spec/predictor/containers/0/imagePullPolicy
+  value: Never

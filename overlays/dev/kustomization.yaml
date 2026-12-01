@@ -16,3 +16,9 @@ patches:
           - name: ghcr-pull
       - op: remove
         path: /spec/predictor/containers/0/env
+  - target:
+      group: serving.kserve.io
+      version: v1beta1
+      kind: InferenceService
+      name: bank-marketing
+    path: release-patch.yaml
