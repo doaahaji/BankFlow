@@ -3,3 +3,16 @@ kind: Kustomization
 namespace: dev
 resources:
   - ../../base
+patches:
+  - target:
+      group: serving.kserve.io
+      version: v1beta1
+      kind: InferenceService
+      name: bank-marketing
+    patch: |-
+      - op: add
+        path: /spec/predictor/imagePullSecrets
+        value:
+          - name: ghcr-pull
+      - op: remove
+        path: /spec/predictor/containers/0/env
