@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+ARG MODEL_VERSION
+RUN test "$MODEL_VERSION" = "v1" || test "$MODEL_VERSION" = "v2"
+ENV MODEL_VERSION=${MODEL_VERSION}
+
+COPY app.py .
+COPY artefacts/modele-${MODEL_VERSION}.joblib ./artefacts/
+
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]

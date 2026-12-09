@@ -1,0 +1,85 @@
+name: Publier une image Bank Marketing
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Version du modèle
+        type: choice
+        options: [v1, v2]
+        required: true
+      tag:
+        description: Nouveau tag SemVer, par exemple 1.0.1
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ghcr-bank-marketing-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/doaahaji/bank-marketing
+      MODEL_VERSION: ${{ inputs.model }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Vérifier le tag et les permissions GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+          if result=$(docker buildx imagetools inspect "$IMAGE:$RELEASE_TAG" 2>&1); then
+            echo "Ce tag existe déjà. Choisis un nouveau tag." >&2
+            exit 1
+          fi
+          if ! grep -qiE 'manifest unknown|: not found$' <<< "$result"; then
+            printf '%s\n' "$result" >&2
+            exit 1
+          fi
+
+      - name: Construire puis tester le modèle
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 \
+            --file release/Dockerfile.release \
+            --build-arg "MODEL_VERSION=$MODEL_VERSION" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE:$RELEASE_TAG" release
+          docker run --detach --name smoke-test -p 127.0.0.1:8000:8000 "$IMAGE:$RELEASE_TAG"
+          trap 'docker logs smoke-test; docker rm --force smoke-test' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:8000/health
+          curl --fail --silent --show-error --json @release/artefacts/requete-exemple.json \
+            http://127.0.0.1:8000/predict > "$RUNNER_TEMP/prediction.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          response = json.loads((Path(os.environ['RUNNER_TEMP']) / 'prediction.json').read_text())
+          if response['version'] != os.environ['MODEL_VERSION'] or response['predictions'] not in (['yes'], ['no']):
+              raise SystemExit(f'Réponse inattendue : {response}')
+          print(response)
+          PY
+
+      - name: Publier et enregistrer le digest
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE:$RELEASE_TAG"
+          digest=$(docker buildx imagetools inspect "$IMAGE:$RELEASE_TAG" --format '{{json .Manifest.Digest}}' | tr -d '"')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf 'Image publiée : `%s@%s` (%s)\n' "$IMAGE" "$digest" "$MODEL_VERSION" >> "$GITHUB_STEP_SUMMARY"

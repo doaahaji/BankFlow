@@ -1,0 +1,21 @@
+{
+  "instances": [
+    {
+      "age": 36,
+      "job": "management",
+      "marital": "single",
+      "education": "tertiary",
+      "default": "no",
+      "balance": 391,
+      "housing": "no",
+      "loan": "no",
+      "contact": "unknown",
+      "day": 18,
+      "month": "jun",
+      "campaign": 1,
+      "pdays": -1,
+      "previous": 0,
+      "poutcome": "unknown"
+    }
+  ]
+}
