@@ -1,0 +1,43 @@
+name: Publier les ModelKits Bank Marketing
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      MODEL_REGISTRY: ghcr.io/doaahaji/bank-marketing-model
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Installer KitOps 1.16.0
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/kitops-ml/kitops/releases/download/v1.16.0/kitops-linux-x86_64.tar.gz \
+            --output "$RUNNER_TEMP/kitops.tar.gz"
+          echo "de8bf68fcc037fd673eabbdc79ecb8e8418e9ab3cbbb6eaba3785ff07dc655ed  $RUNNER_TEMP/kitops.tar.gz" | sha256sum --check
+          tar --extract --gzip --file "$RUNNER_TEMP/kitops.tar.gz" --directory "$RUNNER_TEMP" kit
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/kit" version
+
+      - name: Empaqueter et publier les deux modèles
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | kit login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for version in v1 v2; do
+            reference="$MODEL_REGISTRY:$version-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            kit pack release --file "$GITHUB_WORKSPACE/release/Kitfile.$version" --tag "$reference" --push
+            digest=$(docker buildx imagetools inspect "$reference" --format '{{json .Manifest.Digest}}' | tr -d '"')
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            printf -- '- `%s` → `%s@%s`\n' "$reference" "$MODEL_REGISTRY" "$digest" >> "$GITHUB_STEP_SUMMARY"
+          done

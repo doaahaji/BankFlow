@@ -1,0 +1,15 @@
+manifestVersion: "1.0.0"
+package:
+  name: bank-marketing-v1
+  description: Modèle Bank Marketing v1 associé à la release 1.0.0
+model:
+  name: bank-marketing-v1
+  path: artefacts/modele-v1.joblib
+  framework: CatBoost
+code:
+  - path: app.py
+    description: Service d’inférence FastAPI
+  - path: requirements.txt
+    description: Versions des dépendances Python
+  - path: Dockerfile.release
+    description: Construction de l’image avec MODEL_VERSION=v1
