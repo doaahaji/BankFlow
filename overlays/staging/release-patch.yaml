@@ -1,3 +1,4 @@
+# Version promue : 1.0.0
 - op: replace
   path: /spec/predictor/containers/0/image
   value: ghcr.io/doaahaji/bank-marketing@sha256:329a41b35fd50fae3bcde98edbc763df1499bedd785784f3f2af5bd207af094a
