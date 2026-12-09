@@ -61,7 +61,8 @@ jobs:
             --tag "$IMAGE:$RELEASE_TAG" release
           docker run --detach --name smoke-test -p 127.0.0.1:8000:8000 "$IMAGE:$RELEASE_TAG"
           trap 'docker logs smoke-test; docker rm --force smoke-test' EXIT
-          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 \
+          curl --fail --silent --show-error --max-time 5 --retry 30 \
+            --retry-all-errors --retry-delay 2 --retry-max-time 90 \
             http://127.0.0.1:8000/health
           curl --fail --silent --show-error --json @release/artefacts/requete-exemple.json \
             http://127.0.0.1:8000/predict > "$RUNNER_TEMP/prediction.json"
