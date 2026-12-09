@@ -1,7 +1,7 @@
-# Version promue : 1.0.0
+# Version promue : 2.0.0
 - op: replace
   path: /spec/predictor/containers/0/image
-  value: ghcr.io/doaahaji/bank-marketing@sha256:329a41b35fd50fae3bcde98edbc763df1499bedd785784f3f2af5bd207af094a
+  value: ghcr.io/doaahaji/bank-marketing@sha256:432f3b032e0983f237c3e3421b1bb4bbe023a75f8bd9452e90886af6bdf147fe
 - op: replace
   path: /spec/predictor/containers/0/imagePullPolicy
   value: IfNotPresent
