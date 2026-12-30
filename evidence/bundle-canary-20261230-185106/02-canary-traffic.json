@@ -1,0 +1,12 @@
+{
+    "total_requests":  200,
+    "successful_requests":  200,
+    "versions":  {
+                     "v1":  158,
+                     "v2":  42
+                 },
+    "errors":  {
+
+               },
+    "observed_v2_percent":  21.0
+}

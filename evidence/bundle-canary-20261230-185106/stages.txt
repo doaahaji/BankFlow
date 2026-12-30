@@ -1,0 +1,4 @@
+NAME      SHARD   CURRENT FREIGHT                            HEALTH    READY   STATUS                      AGE
+dev               2cd4e08318f562b637b984083c44ad31fa15fe36   Healthy   True    Freight has been verified   28d
+prod              2cd4e08318f562b637b984083c44ad31fa15fe36   Healthy   True    Freight has been verified   21d
+staging           2cd4e08318f562b637b984083c44ad31fa15fe36   Healthy   True    Freight has been verified   21d

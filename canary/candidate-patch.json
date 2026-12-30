@@ -1,0 +1,7 @@
+[
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/containers/0/image",
+    "value": "ghcr.io/doaahaji/bank-marketing@sha256:432f3b032e0983f237c3e3421b1bb4bbe023a75f8bd9452e90886af6bdf147fe"
+  }
+]

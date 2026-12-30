@@ -1,0 +1,2 @@
+Version=v1 lignes=6782 F1_yes=0.5018 seuil=0.35
+Charge : 50 requetes, concurrence=5, p95=0.034s, seuil=1.0s

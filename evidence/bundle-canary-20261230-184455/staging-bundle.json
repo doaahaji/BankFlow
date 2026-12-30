@@ -1,0 +1,42 @@
+{
+    "stage":  "staging",
+    "freight":  {
+                    "images":  [
+                                   {
+                                       "digest":  "sha256:329a41b35fd50fae3bcde98edbc763df1499bedd785784f3f2af5bd207af094a",
+                                       "repoURL":  "ghcr.io/doaahaji/bank-marketing",
+                                       "tag":  "1.0.0"
+                                   },
+                                   {
+                                       "annotations":  {
+                                                           "ml.kitops.modelkit.cli-version":  "1.16.0",
+                                                           "org.opencontainers.image.created":  "2026-12-09T18:47:01Z"
+                                                       },
+                                       "digest":  "sha256:f2fce6340332cef3805c76fedd7ca4748be0d8c7498c0381f2a8fd3419be6029",
+                                       "repoURL":  "ghcr.io/doaahaji/bank-marketing-model",
+                                       "tag":  "v1-48377933385-1"
+                                   }
+                               ],
+                    "name":  "2cd4e08318f562b637b984083c44ad31fa15fe36",
+                    "origin":  {
+                                   "kind":  "Warehouse",
+                                   "name":  "bank-marketing-release-1-0-0"
+                               }
+                },
+    "verification":  {
+                         "actor":  "kubernetes:kubernetes-admin",
+                         "analysisRun":  {
+                                             "name":  "staging.01mb44a2p62y2daewhy700hqe6.827c389",
+                                             "namespace":  "bank-marketing",
+                                             "phase":  "Successful"
+                                         },
+                         "finishTime":  "2026-12-30T18:45:03Z",
+                         "id":  "b61eacac-2ed5-42f9-ae14-fde06db5e94f",
+                         "phase":  "Successful",
+                         "startTime":  "2026-12-30T18:44:57Z"
+                     },
+    "image":  "ghcr.io/doaahaji/bank-marketing@sha256:329a41b35fd50fae3bcde98edbc763df1499bedd785784f3f2af5bd207af094a",
+    "modelkit":  "ghcr.io/doaahaji/bank-marketing-model@sha256:f2fce6340332cef3805c76fedd7ca4748be0d8c7498c0381f2a8fd3419be6029",
+    "deploymentName":  "bank-marketing",
+    "verificationLog":  "Version=v1 lignes=6782 F1_yes=0.5018 seuil=0.35\nCharge : 50 requetes, concurrence=5, p95=0.034s, seuil=1.0s"
+}

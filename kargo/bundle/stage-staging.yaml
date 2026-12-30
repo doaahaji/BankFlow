@@ -1,0 +1,78 @@
+# Alternative demonstration: promote combined v1 Freight. Original Stage manifests remain unchanged.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: staging
+  namespace: bank-marketing
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: bank-marketing-release-1-0-0
+      sources:
+        stages:
+          - dev
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitopsRepo
+          value: https://github.com/doaahaji/bank-marketing-gitops.git
+        - name: imageRepo
+          value: ghcr.io/doaahaji/bank-marketing
+        - name: modelRepo
+          value: ghcr.io/doaahaji/bank-marketing-model
+      steps:
+        - uses: git-clone
+          config:
+            repoURL: ${{ vars.gitopsRepo }}
+            checkout:
+              - branch: main
+                path: ./repo
+        - uses: file-write
+          config:
+            path: ./repo/overlays/staging/release-patch.yaml
+            overwrite: true
+            contents: |
+              # Version promue : ${{ imageFrom(vars.imageRepo).Tag }}
+              - op: replace
+                path: /spec/predictor/containers/0/image
+                value: ${{ vars.imageRepo }}@${{ imageFrom(vars.imageRepo).Digest }}
+              - op: replace
+                path: /spec/predictor/containers/0/imagePullPolicy
+                value: IfNotPresent
+              - op: add
+                path: /metadata/annotations/mlops.bank-marketing.io~1modelkit
+                value: "${{ vars.modelRepo }}@${{ imageFrom(vars.modelRepo).Digest }}"
+              - op: add
+                path: /metadata/annotations/mlops.bank-marketing.io~1modelkit-tag
+                value: "${{ imageFrom(vars.modelRepo).Tag }}"
+              - op: add
+                path: /metadata/annotations/mlops.bank-marketing.io~1release-tag
+                value: "${{ imageFrom(vars.imageRepo).Tag }}"
+              - op: add
+                path: /metadata/annotations/mlops.bank-marketing.io~1model-version
+                value: "v1"
+        - uses: git-commit
+          as: commit
+          config:
+            path: ./repo
+            message: "Promote v1 bundle to staging"
+        - uses: git-push
+          config:
+            path: ./repo
+            targetBranch: main
+        - uses: argocd-update
+          config:
+            apps:
+              - name: bank-marketing-staging
+                namespace: argocd
+                sources:
+                  - repoURL: ${{ vars.gitopsRepo }}
+                    desiredRevision: ${{ outputs.commit.commit }}
+                    updateTargetRevision: true
+  verification:
+    analysisTemplates:
+      - name: bank-marketing-staging
+    args:
+      - name: expected-version
+        value: '${{ {"1.0.0": "v1", "2.0.0": "v2"}[imageFrom("ghcr.io/doaahaji/bank-marketing").Tag] }}'

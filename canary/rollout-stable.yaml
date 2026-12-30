@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bank-marketing-canary-demo
+  namespace: dev
+spec:
+  selector:
+    app: bank-marketing-canary-demo
+  sessionAffinity: None
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: bank-marketing-canary-demo
+  namespace: dev
+spec:
+  replicas: 5
+  revisionHistoryLimit: 2
+  progressDeadlineSeconds: 600
+  selector:
+    matchLabels:
+      app: bank-marketing-canary-demo
+  template:
+    metadata:
+      labels:
+        app: bank-marketing-canary-demo
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: predictor
+          image: ghcr.io/doaahaji/bank-marketing@sha256:329a41b35fd50fae3bcde98edbc763df1499bedd785784f3f2af5bd207af094a
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 2
+  strategy:
+    canary:
+      maxSurge: 0
+      maxUnavailable: 1
+      steps:
+        - setWeight: 20
+        - pause: {}

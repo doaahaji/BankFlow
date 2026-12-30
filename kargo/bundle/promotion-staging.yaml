@@ -1,0 +1,8 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Promotion
+metadata:
+  name: bundle-v1-to-staging
+  namespace: bank-marketing
+spec:
+  stage: staging
+  freight: 2cd4e08318f562b637b984083c44ad31fa15fe36

@@ -163,4 +163,24 @@ flowchart LR
 ```
 
 The production environment remained healthy and continued serving
-release `1.0.0` after the rejection of release `2.0.
+release `1.0.0` after the rejection of release `2.0.0`.
+
+## Follow-up validation: combined Freight and Canary (30 December 2026)
+
+The original image-only experiment above shows that v2 was rejected in staging. A second experiment completed the combined artifact promotion and an isolated Canary demonstration. The final verified state of all three Kargo stages is now **v1**, using the same combined Freight `2cd4e08318f562b637b984083c44ad31fa15fe36` (`alert-shrimp`). The original failure of v2 remains recorded in the history.
+
+| Check | Observed result |
+| --- | --- |
+| Combined image + ModelKit Freight in dev | Successful verification |
+| Combined Freight in staging | F1 = 0.5018 / threshold 0.35; p95 = 0.034 s / threshold 1 s |
+| Combined Freight in production | Manually approved, successful verification, API returned v1 |
+| Canary baseline | 30/30 successful v1 predictions |
+| Canary at 20% configured weight | 200/200 successful predictions: 158 v1 (79%), 42 v2 (21%) |
+| Return to the stable version | 30/30 successful v1 predictions; no v2 requests |
+
+Both the service-image digest and ModelKit digest are recorded in each GitOps environment patch. The served weights remain embedded in the service image; the ModelKit is tracked as a separate immutable release artifact. The Canary uses a separate Argo Rollout and Service in dev (four ready v1 replicas and one ready v2 replica), so the observed 79/21 distribution is approximate replica-based traffic sharing, not an exact traffic-manager SLA or a production KServe canary. V2 was not promoted to production.
+
+- [Original demonstration and reproduction guide](docs/REPRODUCTION.md)
+- [Combined Freight and Canary experiment](docs/BUNDLE_CANARY.md)
+- [Actual experiment summary](evidence/bundle-canary-20261230-185106/summary.json)
+- [Complete evidence index](evidence/README.md)

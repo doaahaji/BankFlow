@@ -1,0 +1,6 @@
+NAME                                          READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+bank-marketing-canary-demo-7777fc9b7d-fb5ml   1/1     Running   0          11s   10.244.0.40   desktop-control-plane   <none>           <none>
+bank-marketing-canary-demo-7777fc9b7d-n6kxm   1/1     Running   0          11s   10.244.0.41   desktop-control-plane   <none>           <none>
+bank-marketing-canary-demo-7777fc9b7d-q45qx   1/1     Running   0          11s   10.244.0.38   desktop-control-plane   <none>           <none>
+bank-marketing-canary-demo-7777fc9b7d-qb4r7   1/1     Running   0          11s   10.244.0.37   desktop-control-plane   <none>           <none>
+bank-marketing-canary-demo-7777fc9b7d-wwm9l   1/1     Running   0          11s   10.244.0.39   desktop-control-plane   <none>           <none>

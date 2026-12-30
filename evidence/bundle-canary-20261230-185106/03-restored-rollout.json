@@ -1,0 +1,133 @@
+{
+    "spec":  {
+                 "progressDeadlineSeconds":  600,
+                 "replicas":  5,
+                 "revisionHistoryLimit":  2,
+                 "selector":  {
+                                  "matchLabels":  {
+                                                      "app":  "bank-marketing-canary-demo"
+                                                  }
+                              },
+                 "strategy":  {
+                                  "canary":  {
+                                                 "maxSurge":  0,
+                                                 "maxUnavailable":  1,
+                                                 "steps":  [
+                                                               {
+                                                                   "setWeight":  20
+                                                               },
+                                                               {
+                                                                   "pause":  {
+
+                                                                             }
+                                                               }
+                                                           ]
+                                             }
+                              },
+                 "template":  {
+                                  "metadata":  {
+                                                   "labels":  {
+                                                                  "app":  "bank-marketing-canary-demo"
+                                                              }
+                                               },
+                                  "spec":  {
+                                               "containers":  [
+                                                                  {
+                                                                      "image":  "ghcr.io/doaahaji/bank-marketing@sha256:329a41b35fd50fae3bcde98edbc763df1499bedd785784f3f2af5bd207af094a",
+                                                                      "imagePullPolicy":  "IfNotPresent",
+                                                                      "name":  "predictor",
+                                                                      "ports":  [
+                                                                                    {
+                                                                                        "containerPort":  8000,
+                                                                                        "name":  "http",
+                                                                                        "protocol":  "TCP"
+                                                                                    }
+                                                                                ],
+                                                                      "readinessProbe":  {
+                                                                                             "httpGet":  {
+                                                                                                             "path":  "/health",
+                                                                                                             "port":  "http"
+                                                                                                         },
+                                                                                             "initialDelaySeconds":  2,
+                                                                                             "periodSeconds":  2
+                                                                                         },
+                                                                      "resources":  {
+
+                                                                                    }
+                                                                  }
+                                                              ],
+                                               "imagePullSecrets":  [
+                                                                        {
+                                                                            "name":  "ghcr-pull"
+                                                                        }
+                                                                    ]
+                                           }
+                              }
+             },
+    "status":  {
+                   "HPAReplicas":  5,
+                   "availableReplicas":  5,
+                   "blueGreen":  {
+
+                                 },
+                   "canary":  {
+
+                              },
+                   "conditions":  [
+                                      {
+                                          "lastTransitionTime":  "2026-12-30T18:51:51Z",
+                                          "lastUpdateTime":  "2026-12-30T18:51:51Z",
+                                          "message":  "RolloutCompleted",
+                                          "reason":  "RolloutCompleted",
+                                          "status":  "True",
+                                          "type":  "Completed"
+                                      },
+                                      {
+                                          "lastTransitionTime":  "2026-12-30T18:51:51Z",
+                                          "lastUpdateTime":  "2026-12-30T18:51:51Z",
+                                          "message":  "Rollout is paused",
+                                          "reason":  "RolloutPaused",
+                                          "status":  "False",
+                                          "type":  "Paused"
+                                      },
+                                      {
+                                          "lastTransitionTime":  "2026-12-30T18:51:54Z",
+                                          "lastUpdateTime":  "2026-12-30T18:51:54Z",
+                                          "message":  "Rollout is healthy",
+                                          "reason":  "RolloutHealthy",
+                                          "status":  "True",
+                                          "type":  "Healthy"
+                                      },
+                                      {
+                                          "lastTransitionTime":  "2026-12-30T18:51:51Z",
+                                          "lastUpdateTime":  "2026-12-30T18:51:54Z",
+                                          "message":  "ReplicaSet \"bank-marketing-canary-demo-7777fc9b7d\" has successfully progressed.",
+                                          "reason":  "NewReplicaSetAvailable",
+                                          "status":  "True",
+                                          "type":  "Progressing"
+                                      },
+                                      {
+                                          "lastTransitionTime":  "2026-12-30T18:51:54Z",
+                                          "lastUpdateTime":  "2026-12-30T18:51:54Z",
+                                          "message":  "Rollout has minimum availability",
+                                          "reason":  "AvailableReason",
+                                          "status":  "True",
+                                          "type":  "Available"
+                                      }
+                                  ],
+                   "currentPodHash":  "7777fc9b7d",
+                   "currentStepHash":  "54649b9f5c",
+                   "currentStepIndex":  2,
+                   "observedGeneration":  "5",
+                   "phase":  "Healthy",
+                   "readyReplicas":  5,
+                   "replicas":  5,
+                   "selector":  "app=bank-marketing-canary-demo",
+                   "stableRS":  "7777fc9b7d",
+                   "updatedReplicas":  5
+               },
+    "readyPodCounts":  {
+                           "stable":  5,
+                           "candidate":  0
+                       }
+}

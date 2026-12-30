@@ -1,0 +1,52 @@
+{
+    "completedUTC":  "2026-12-30T18:51:58.2825175Z",
+    "combinedFreight":  "2cd4e08318f562b637b984083c44ad31fa15fe36",
+    "stagesVerified":  [
+                           "dev",
+                           "staging",
+                           "prod"
+                       ],
+    "canaryConfiguredWeight":  20,
+    "replicas":  {
+                     "stable":  4,
+                     "candidate":  1
+                 },
+    "observedTraffic":  {
+                            "total_requests":  200,
+                            "successful_requests":  200,
+                            "versions":  {
+                                             "v1":  158,
+                                             "v2":  42
+                                         },
+                            "errors":  {
+
+                                       },
+                            "observed_v2_percent":  21.0
+                        },
+    "baseline":  {
+                     "total_requests":  30,
+                     "successful_requests":  30,
+                     "versions":  {
+                                      "v1":  30,
+                                      "v2":  0
+                                  },
+                     "errors":  {
+
+                                },
+                     "observed_v2_percent":  0.0
+                 },
+    "rollback":  {
+                     "total_requests":  30,
+                     "successful_requests":  30,
+                     "versions":  {
+                                      "v1":  30,
+                                      "v2":  0
+                                  },
+                     "errors":  {
+
+                                },
+                     "observed_v2_percent":  0.0
+                 },
+    "productionVersion":  "v1",
+    "canaryScope":  "Separate Rollout and Service in dev; approximate replica-based traffic split; not KServe canary traffic routing or production exposure."
+}
