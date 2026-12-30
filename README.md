@@ -1,4 +1,4 @@
-# Bank Marketing — Multi-Environment Model Promotion with Kargo
+# BankFlow — GitOps-Based ML Model Promotion with Kargo
 
 An end-to-end MLOps project implementing controlled machine learning
 model promotion across development, staging, and production environments
