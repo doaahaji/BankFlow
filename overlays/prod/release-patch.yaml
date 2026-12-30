@@ -5,3 +5,15 @@
 - op: replace
   path: /spec/predictor/containers/0/imagePullPolicy
   value: IfNotPresent
+- op: add
+  path: /metadata/annotations/mlops.bank-marketing.io~1modelkit
+  value: "ghcr.io/doaahaji/bank-marketing-model@sha256:f2fce6340332cef3805c76fedd7ca4748be0d8c7498c0381f2a8fd3419be6029"
+- op: add
+  path: /metadata/annotations/mlops.bank-marketing.io~1modelkit-tag
+  value: "v1-48377933385-1"
+- op: add
+  path: /metadata/annotations/mlops.bank-marketing.io~1release-tag
+  value: "1.0.0"
+- op: add
+  path: /metadata/annotations/mlops.bank-marketing.io~1model-version
+  value: "v1"
