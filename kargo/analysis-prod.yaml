@@ -1,0 +1,55 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: bank-marketing-prod
+  namespace: bank-marketing
+spec:
+  args:
+    - name: expected-version
+  metrics:
+    - name: predict
+      count: 1
+      provider:
+        job:
+          spec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 180
+            template:
+              spec:
+                restartPolicy: Never
+                containers:
+                  - name: test-prediction
+                    image: python:3.11-slim
+                    env:
+                      - name: EXPECTED_VERSION
+                        value: "{{ args.expected-version }}"
+                    command: ["python", "-c"]
+                    args:
+                      - |
+                        import json
+                        import os
+                        from urllib.request import Request, urlopen
+
+                        client = {
+                            "age": 36, "job": "management", "marital": "single",
+                            "education": "tertiary", "default": "no", "balance": 391,
+                            "housing": "no", "loan": "no", "contact": "unknown",
+                            "day": 18, "month": "jun", "campaign": 1, "pdays": -1,
+                            "previous": 0, "poutcome": "unknown",
+                        }
+                        requete = Request(
+                            "http://bank-marketing-predictor.prod.svc.cluster.local/predict",
+                            data=json.dumps({"instances": [client]}).encode("utf-8"),
+                            headers={"Content-Type": "application/json"},
+                            method="POST",
+                        )
+                        with urlopen(requete, timeout=15) as reponse:
+                            if reponse.status != 200:
+                                raise SystemExit(f"Statut HTTP inattendu : {reponse.status}")
+                            resultat = json.load(reponse)
+
+                        print(json.dumps(resultat), flush=True)
+                        if resultat.get("version") != os.environ["EXPECTED_VERSION"]:
+                            raise SystemExit("Le service renvoie une version inattendue")
+                        if resultat.get("predictions") not in (["yes"], ["no"]):
+                            raise SystemExit("Le service doit renvoyer une seule prediction yes ou no")

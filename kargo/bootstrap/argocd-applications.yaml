@@ -1,0 +1,62 @@
+# Reproduction example, not an export from the original cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bank-marketing-dev
+  namespace: argocd
+  annotations:
+    kargo.akuity.io/authorized-stage: bank-marketing:dev
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/doaahaji/bank-marketing-gitops.git
+    targetRevision: main
+    path: overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dev
+  syncPolicy:
+    automated:
+      selfHeal: true
+---
+# Reproduction example, not an export from the original cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bank-marketing-staging
+  namespace: argocd
+  annotations:
+    kargo.akuity.io/authorized-stage: bank-marketing:staging
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/doaahaji/bank-marketing-gitops.git
+    targetRevision: main
+    path: overlays/staging
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+  syncPolicy:
+    automated:
+      selfHeal: true
+---
+# Reproduction example, not an export from the original cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bank-marketing-prod
+  namespace: argocd
+  annotations:
+    kargo.akuity.io/authorized-stage: bank-marketing:prod
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/doaahaji/bank-marketing-gitops.git
+    targetRevision: main
+    path: overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod
+  syncPolicy:
+    automated:
+      selfHeal: true

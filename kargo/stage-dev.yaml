@@ -1,0 +1,61 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: dev
+  namespace: bank-marketing
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: bank-marketing-images
+      sources:
+        direct: true
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitopsRepo
+          value: https://github.com/doaahaji/bank-marketing-gitops.git
+        - name: imageRepo
+          value: ghcr.io/doaahaji/bank-marketing
+      steps:
+        - uses: git-clone
+          config:
+            repoURL: ${{ vars.gitopsRepo }}
+            checkout:
+              - branch: main
+                path: ./repo
+        - uses: file-write
+          config:
+            path: ./repo/overlays/dev/release-patch.yaml
+            overwrite: true
+            contents: |
+              - op: replace
+                path: /spec/predictor/containers/0/image
+                value: "${{ vars.imageRepo }}@${{ imageFrom(vars.imageRepo).Digest }}"
+              - op: replace
+                path: /spec/predictor/containers/0/imagePullPolicy
+                value: IfNotPresent
+        - uses: git-commit
+          as: commit
+          config:
+            path: ./repo
+            message: "Promeut bank-marketing ${{ imageFrom(vars.imageRepo).Tag }} vers dev"
+        - uses: git-push
+          config:
+            path: ./repo
+            targetBranch: main
+        - uses: argocd-update
+          config:
+            apps:
+              - name: bank-marketing-dev
+                namespace: argocd
+                sources:
+                  - repoURL: ${{ vars.gitopsRepo }}
+                    desiredRevision: ${{ outputs.commit.commit }}
+                    updateTargetRevision: true
+  verification:
+    analysisTemplates:
+      - name: bank-marketing-integration
+    args:
+      - name: expected-version
+        value: '${{ {"1.0.0": "v1", "2.0.0": "v2"}[imageFrom("ghcr.io/doaahaji/bank-marketing").Tag] }}'

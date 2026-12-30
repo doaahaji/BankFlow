@@ -1,0 +1,13 @@
+cf81452 | 2026-12-09T18:44:20Z | Doaa | Automatise la publication des ModelKits Bank Marketing
+893b13a | 2026-12-09T18:34:20Z | Doaa | Attend que le service soit prêt avant le test
+7e3bdbc | 2026-12-09T18:22:11Z | Doaa | Automatise la publication des images Bank Marketing
+4094c4e | 2026-12-09T18:14:46Z | Kargo | Promeut bank-marketing 2.0.0 vers staging
+f667c65 | 2026-12-09T17:57:14Z | Kargo | Promeut bank-marketing 2.0.0 vers dev
+89abf4d | 2026-12-09T17:51:14Z | Kargo | Promeut bank-marketing 1.0.0 vers prod
+a7037c6 | 2026-12-09T17:46:10Z | Doaa | Prepare prod pour la version 1.0.0
+9f2de75 | 2026-12-09T17:43:34Z | Kargo | Promeut bank-marketing 1.0.0 vers staging
+6cdbcbf | 2026-12-09T16:55:36Z | Doaa | Prepare staging pour la version 1.0.0
+5ab53b9 | 2026-12-09T16:47:02Z | Kargo | Promeut bank-marketing 1.0.0 vers dev
+c1fbb3a | 2026-12-01T21:45:09Z | Doaa | Prepare le patch de release pour dev
+d7777c0 | 2026-12-01T21:40:57Z | Doaa | Prepare dev pour les images privees GHCR
+038b4df | 2026-11-28T22:25:52Z | Doaa | Ajoute la configuration Kustomize des trois environnements

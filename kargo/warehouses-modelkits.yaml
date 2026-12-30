@@ -1,0 +1,40 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: bank-marketing-release-1-0-0
+  namespace: bank-marketing
+spec:
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/doaahaji/bank-marketing
+        imageSelectionStrategy: Lexical
+        allowTagsRegexes:
+          - '^1\.0\.0$'
+        discoveryLimit: 1
+    - image:
+        repoURL: ghcr.io/doaahaji/bank-marketing-model
+        imageSelectionStrategy: Lexical
+        allowTagsRegexes:
+          - '^v1-48377933385-1$'
+        discoveryLimit: 1
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: bank-marketing-release-2-0-0
+  namespace: bank-marketing
+spec:
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/doaahaji/bank-marketing
+        imageSelectionStrategy: Lexical
+        allowTagsRegexes:
+          - '^2\.0\.0$'
+        discoveryLimit: 1
+    - image:
+        repoURL: ghcr.io/doaahaji/bank-marketing-model
+        imageSelectionStrategy: Lexical
+        allowTagsRegexes:
+          - '^v2-48377933385-1$'
+        discoveryLimit: 1
+

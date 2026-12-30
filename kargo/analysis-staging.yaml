@@ -1,0 +1,94 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: bank-marketing-staging
+  namespace: bank-marketing
+spec:
+  args:
+    - name: expected-version
+  metrics:
+    - name: qualite-et-charge
+      count: 1
+      provider:
+        job:
+          spec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 300
+            template:
+              spec:
+                restartPolicy: Never
+                volumes:
+                  - name: validation
+                    configMap:
+                      name: bank-marketing-validation
+                containers:
+                  - name: validation
+                    image: python:3.11-slim
+                    volumeMounts:
+                      - name: validation
+                        mountPath: /validation
+                        readOnly: true
+                    env:
+                      - name: EXPECTED_VERSION
+                        value: "{{ args.expected-version }}"
+                    command: ["python", "-u", "-c"]
+                    args:
+                      - |
+                        import csv
+                        import gzip
+                        import json
+                        import math
+                        import os
+                        from concurrent.futures import ThreadPoolExecutor
+                        from time import perf_counter
+                        from urllib.request import Request, urlopen
+
+                        endpoint = "http://bank-marketing-predictor.staging.svc.cluster.local/predict"
+                        expected_version = os.environ["EXPECTED_VERSION"]
+                        numeric_fields = {"age", "balance", "day", "campaign", "pdays", "previous"}
+
+                        def predict(instances):
+                            request = Request(
+                                endpoint,
+                                data=json.dumps({"instances": instances}).encode(),
+                                headers={"Content-Type": "application/json"},
+                            )
+                            with urlopen(request, timeout=15) as response:
+                                if response.status != 200:
+                                    raise ValueError(f"HTTP {response.status}")
+                                result = json.load(response)
+                            predictions = result["predictions"]
+                            if result["version"] != expected_version:
+                                raise ValueError(f"Version inattendue : {result['version']}")
+                            if len(predictions) != len(instances) or set(predictions) - {"yes", "no"}:
+                                raise ValueError("Predictions invalides")
+                            return predictions
+
+                        with gzip.open("/validation/validation.csv.gz", "rt", encoding="utf-8-sig", newline="") as file:
+                            rows = list(csv.DictReader(file))
+                        truth = [row.pop("y") for row in rows]
+                        clients = [
+                            {key: int(value) if key in numeric_fields else value for key, value in row.items()}
+                            for row in rows
+                        ]
+                        predictions = []
+                        for offset in range(0, len(clients), 256):
+                            predictions.extend(predict(clients[offset:offset + 256]))
+                        tp = sum(actual == predicted == "yes" for actual, predicted in zip(truth, predictions))
+                        positives = truth.count("yes") + predictions.count("yes")
+                        f1 = 2 * tp / positives if positives else 0.0
+                        print(f"Version={expected_version} lignes={len(truth)} F1_yes={f1:.4f} seuil=0.35")
+                        if f1 < 0.35:
+                            raise SystemExit("F1 sous le seuil de validation")
+
+                        def measure(client):
+                            start = perf_counter()
+                            predict([client])
+                            return perf_counter() - start
+
+                        with ThreadPoolExecutor(max_workers=5) as pool:
+                            latencies = sorted(pool.map(measure, clients[:50]))
+                        p95 = latencies[math.ceil(0.95 * len(latencies)) - 1]
+                        print(f"Charge : {len(latencies)} requetes, concurrence=5, p95={p95:.3f}s, seuil=1.0s")
+                        if p95 > 1.0:
+                            raise SystemExit("Latence p95 au-dessus du seuil")

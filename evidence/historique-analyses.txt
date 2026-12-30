@@ -1,0 +1,8 @@
+﻿NAME                                         STATUS       AGE
+dev.01m9dv7afch1b8zrahrnp57rab.222fc3a       Successful   123m
+staging.01m9dyetr0fgrq1ykd9a4mvy6p.222fc3a   Successful   66m
+prod.01m9dyx73ewqk61dh3dbgxwyym.222fc3a      Successful   58m
+dev.01m9dz7veq0agrzx6agd6z73dy.7b04b24       Failed       52m
+dev.01m9e04f1qrxvsmnn6fkp64n2z.7b04b24       Successful   37m
+staging.01m9e07ycfapwn6bw0hfj3cnzz.7b04b24   Failed       35m
+staging.01m9e0fp9tdkz6b9j7xmspg3y6.7b04b24   Failed       31m

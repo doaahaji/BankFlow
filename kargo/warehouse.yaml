@@ -1,0 +1,11 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: bank-marketing-images
+  namespace: bank-marketing
+spec:
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/doaahaji/bank-marketing
+        imageSelectionStrategy: SemVer
+        discoveryLimit: 10

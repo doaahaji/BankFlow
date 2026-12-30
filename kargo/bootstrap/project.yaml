@@ -1,0 +1,5 @@
+# Reproduction example, not an export from the original cluster.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: bank-marketing

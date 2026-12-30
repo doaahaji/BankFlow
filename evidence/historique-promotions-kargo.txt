@@ -1,0 +1,6 @@
+﻿NAME                                         SHARD   STAGE     FREIGHT                                    PHASE       AGE
+dev.01m9dv6ysaytcb2zsw116ex6ag.6c7bc73               dev       6c7bc73bcde2eb12a61b27e672109301ba6952e0   Succeeded   123m
+staging.01m9dyegf9pbpempzwc7rgbgf0.6c7bc73           staging   6c7bc73bcde2eb12a61b27e672109301ba6952e0   Succeeded   66m
+prod.01m9dywhcvsjrxnd148aetekzn.6c7bc73              prod      6c7bc73bcde2eb12a61b27e672109301ba6952e0   Succeeded   59m
+dev.01m9dz7h9ryx02ppswnqybbkns.88c157e               dev       88c157ec29f019fd42a27dd27ffcfe46b667b31a   Succeeded   53m
+staging.01m9e07jsegyh1ckf623v99j7s.88c157e           staging   88c157ec29f019fd42a27dd27ffcfe46b667b31a   Succeeded   35m
