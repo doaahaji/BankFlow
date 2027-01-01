@@ -1,12 +1,12 @@
 # Reproducing the Bank Marketing demonstration
 
-These instructions describe the archived project configuration. The eight manifests in `kargo/` and the compressed validation set are copies of the original project files. Files under `kargo/bootstrap/` are newly prepared setup examples, not exports of the historical cluster. The complete cluster was not restarted to test these setup examples.
+These instructions describe the archived project configuration. The eight manifests in `kargo/` and the compressed validation set are based on the original project files; the Git repository URL in the Stage manifests has been updated to the canonical BankFlow URL after the repository rename. Files under `kargo/bootstrap/` are newly prepared setup examples, not exports of the historical cluster. The complete cluster was not restarted to test these setup examples.
 
 ## 1. Prerequisites
 
 - Docker Desktop (Linux containers) and a running Kubernetes cluster; `kubectl` with access to the intended test context.
 - Argo CD in namespace `argocd`; Argo Rollouts (including AnalysisTemplate and AnalysisRun CRDs); KServe in Standard deployment mode with its required dependencies; Kargo with its Argo CD integration enabled. The original UI capture identifies Kargo v1.12.7.
-- Access to the GitOps repository and GHCR packages `ghcr.io/doaahaji/bank-marketing` and `ghcr.io/doaahaji/bank-marketing-model`. The original repository and/or packages may be private.
+- Access to the [BankFlow GitOps repository](https://github.com/doaahaji/BankFlow) and GHCR packages `ghcr.io/doaahaji/bank-marketing` and `ghcr.io/doaahaji/bank-marketing-model`. Package access may require authentication. Existing cluster installations that still reference the old repository name should update the Argo CD Application source URLs and Kargo Git credentials together before reapplying the renamed Stage manifests; keep existing pinned revisions and do not delete resources.
 - Docker images `1.0.0` (v1) and `2.0.0` (v2) available with their original digests for an exact historical reproduction.
 
 Use a fresh, isolated demonstration cluster and an appropriately configured test repository for a replay. **Do not reset the existing Git history or force-promote a rejected version.** In a fork, change the Git repository URL, image/model registry names, all hard-coded image references in stage verification expressions, and the image/digest references in the overlays to match your own resources. The original configs use branch `main` and write to it during promotions. Verify the target before enabling promotions.

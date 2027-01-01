@@ -15,7 +15,7 @@ spec:
     spec:
       vars:
         - name: gitopsRepo
-          value: https://github.com/doaahaji/bank-marketing-gitops.git
+          value: https://github.com/doaahaji/BankFlow.git
         - name: imageRepo
           value: ghcr.io/doaahaji/bank-marketing
       steps:

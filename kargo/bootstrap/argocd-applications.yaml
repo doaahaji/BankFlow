@@ -9,7 +9,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/doaahaji/bank-marketing-gitops.git
+    repoURL: https://github.com/doaahaji/BankFlow.git
     targetRevision: main
     path: overlays/dev
   destination:
@@ -30,7 +30,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/doaahaji/bank-marketing-gitops.git
+    repoURL: https://github.com/doaahaji/BankFlow.git
     targetRevision: main
     path: overlays/staging
   destination:
@@ -51,7 +51,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/doaahaji/bank-marketing-gitops.git
+    repoURL: https://github.com/doaahaji/BankFlow.git
     targetRevision: main
     path: overlays/prod
   destination:
